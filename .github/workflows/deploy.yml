@@ -43,5 +43,20 @@ jobs:
             docker compose pull app
             docker compose up -d --remove-orphans
             docker compose ps
-            curl -f http://localhost:3001/health
-            curl -f http://localhost:3001/db
+                        echo "Waiting for application health..."
+
+            attempt=1
+            until curl -fsS http://localhost:3001/health; do
+              if [ "$attempt" -ge 10 ]; then
+                echo "Application did not become healthy"
+                docker compose logs --tail=100 app
+                exit 1
+              fi
+
+              echo "Waiting for app startup (attempt $attempt/10)..."
+              attempt=$((attempt + 1))
+              sleep 3
+            done
+
+            echo "Checking database connection..."
+            curl -fsS http://localhost:3001/db
