@@ -1,6 +1,6 @@
 services:
   app:
-    image: yugandhar0050/node-postgres-app:v1
+    image: yugandhar0050/node-postgres-app:latest
     ports:
       - "3001:3000"
     environment:
